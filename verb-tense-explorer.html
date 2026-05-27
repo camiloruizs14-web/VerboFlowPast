@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verb Tense Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:     #1D9E75;
+      --green-lt:  #E1F5EE;
+      --green-dk:  #085041;
+      --amber-lt:  #FAEEDA;
+      --amber-txt: #854F0B;
+      --bg:        #F7F6F2;
+      --card:      #FFFFFF;
+      --border:    rgba(0,0,0,.10);
+      --txt:       #1A1A18;
+      --txt2:      #5F5E5A;
+      --txt3:      #9A9890;
+      --danger-bg: #FCEBEB;
+      --danger-tx: #A32D2D;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.25rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      color: var(--txt);
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+
+    header h1 span { color: var(--green); }
+
+    header p {
+      margin-top: .6rem;
+      font-size: 15px;
+      color: var(--txt2);
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--green-lt);
+      color: var(--green-dk);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: .75rem;
+      letter-spacing: .04em;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 2rem;
+    }
+
+    .search-box input {
+      flex: 1;
+      height: 52px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 18px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--txt);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .search-box input::placeholder { color: var(--txt3); }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(29,158,117,.12);
+    }
+
+    .search-box button {
+      height: 52px;
+      padding: 0 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      white-space: nowrap;
+    }
+
+    .search-box button:hover { background: #168a63; }
+    .search-box button:active { transform: scale(.97); }
+
+    .result-area {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .placeholder {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--txt3);
+    }
+
+    .placeholder svg {
+      width: 40px; height: 40px;
+      margin-bottom: 12px;
+      opacity: .5;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .verb-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      font-style: italic;
+      color: var(--txt);
+    }
+
+    .irr-badge {
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--amber-lt);
+      color: var(--amber-txt);
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.2rem;
+      border-top: 3px solid var(--green);
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,.07);
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--txt3);
+      margin-bottom: 3px;
+    }
+
+    .card-name {
+      font-size: 12px;
+      color: var(--txt2);
+      margin-bottom: 10px;
+    }
+
+    .card-form {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      font-style: italic;
+      color: var(--txt);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .card-example {
+      font-size: 13px;
+      color: var(--txt2);
+      line-height: 1.55;
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+    }
+
+    .card-example b {
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    .error {
+      background: var(--danger-bg);
+      color: var(--danger-tx);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .error strong { display: block; margin-bottom: 4px; }
+
+    .hint-list {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--txt2);
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      font-size: 12px;
+      color: var(--txt3);
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="pill">English Grammar Tool</div>
+    <h1>Verb <span>Tense</span> Explorer</h1>
+    <p>Escribe un verbo en inglés y ve sus formas en pasado al instante</p>
+  </header>
+
+  <div class="search-box">
+    <input id="vi" type="text" placeholder="e.g. run, eat, go, play…" autocomplete="off" spellcheck="false" />
+    <button onclick="go()">Conjugar →</button>
+  </div>
+
+  <div class="result-area" id="res">
+    <div class="placeholder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 6.5c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2z"/>
+        <path d="M4 6.5c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2z"/>
+        <path d="M4 17.5c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2z"/>
+        <path d="M12 17.5c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2z"/>
+        <path d="M8 6.5h4M8 17.5h4M6 8.5v7M14 8.5v7"/>
+      </svg>
+      <p>Ingresa un verbo para comenzar</p>
+    </div>
+  </div>
+
+  <footer>Funciona sin conexión · +70 verbos irregulares · todos los verbos regulares</footer>
+
+  <script>
+    const DB = {
+      be:         { pp:"was/were",    ppart:"been",       ger:"being",        irr:true },
+      become:     { pp:"became",      ppart:"become",     ger:"becoming",     irr:true },
+      begin:      { pp:"began",       ppart:"begun",      ger:"beginning",    irr:true },
+      bite:       { pp:"bit",         ppart:"bitten",     ger:"biting",       irr:true },
+      blow:       { pp:"blew",        ppart:"blown",      ger:"blowing",      irr:true },
+      break:      { pp:"broke",       ppart:"broken",     ger:"breaking",     irr:true },
+      bring:      { pp:"brought",     ppart:"brought",    ger:"bringing",     irr:true },
+      build:      { pp:"built",       ppart:"built",      ger:"building",     irr:true },
+      burn:       { pp:"burnt",       ppart:"burnt",      ger:"burning",      irr:true },
+      buy:        { pp:"bought",      ppart:"bought",     ger:"buying",       irr:true },
+      catch:      { pp:"caught",      ppart:"caught",     ger:"catching",     irr:true },
+      choose:     { pp:"chose",       ppart:"chosen",     ger:"choosing",     irr:true },
+      come:       { pp:"came",        ppart:"come",       ger:"coming",       irr:true },
+      cost:       { pp:"cost",        ppart:"cost",       ger:"costing",      irr:true },
+      cut:        { pp:"cut",         ppart:"cut",        ger:"cutting",      irr:true },
+      deal:       { pp:"dealt",       ppart:"dealt",      ger:"dealing",      irr:true },
+      do:         { pp:"did",         ppart:"done",       ger:"doing",        irr:true },
+      draw:       { pp:"drew",        ppart:"drawn",      ger:"drawing",      irr:true },
+      dream:      { pp:"dreamt",      ppart:"dreamt",     ger:"dreaming",     irr:true },
+      drink:      { pp:"drank",       ppart:"drunk",      ger:"drinking",     irr:true },
+      drive:      { pp:"drove",       ppart:"driven",     ger:"driving",      irr:true },
+      eat:        { pp:"ate",         ppart:"eaten",      ger:"eating",       irr:true },
+      fall:       { pp:"fell",        ppart:"fallen",     ger:"falling",      irr:true },
+      feel:       { pp:"felt",        ppart:"felt",       ger:"feeling",      irr:true },
+      fight:      { pp:"fought",      ppart:"fought",     ger:"fighting",     irr:true },
+      find:       { pp:"found",       ppart:"found",      ger:"finding",      irr:true },
+      fly:        { pp:"flew",        ppart:"flown",      ger:"flying",       irr:true },
+      forget:     { pp:"forgot",      ppart:"forgotten",  ger:"forgetting",   irr:true },
+      forgive:    { pp:"forgave",     ppart:"forgiven",   ger:"forgiving",    irr:true },
+      freeze:     { pp:"froze",       ppart:"frozen",     ger:"freezing",     irr:true },
+      get:        { pp:"got",         ppart:"gotten",     ger:"getting",      irr:true },
+      give:       { pp:"gave",        ppart:"given",      ger:"giving",       irr:true },
+      go:         { pp:"went",        ppart:"gone",       ger:"going",        irr:true },
+      grow:       { pp:"grew",        ppart:"grown",      ger:"growing",      irr:true },
+      hang:       { pp:"hung",        ppart:"hung",       ger:"hanging",      irr:true },
+      have:       { pp:"had",         ppart:"had",        ger:"having",       irr:true },
+      hear:       { pp:"heard",       ppart:"heard",      ger:"hearing",      irr:true },
+      hide:       { pp:"hid",         ppart:"hidden",     ger:"hiding",       irr:true },
+      hit:        { pp:"hit",         ppart:"hit",        ger:"hitting",      irr:true },
+      hold:       { pp:"held",        ppart:"held",       ger:"holding",      irr:true },
+      hurt:       { pp:"hurt",        ppart:"hurt",       ger:"hurting",      irr:true },
+      keep:       { pp:"kept",        ppart:"kept",       ger:"keeping",      irr:true },
+      know:       { pp:"knew",        ppart:"known",      ger:"knowing",      irr:true },
+      lead:       { pp:"led",         ppart:"led",        ger:"leading",      irr:true },
+      learn:      { pp:"learnt",      ppart:"learnt",     ger:"learning",     irr:true },
+      leave:      { pp:"left",        ppart:"left",       ger:"leaving",      irr:true },
+      lend:       { pp:"lent",        ppart:"lent",       ger:"lending",      irr:true },
+      let:        { pp:"let",         ppart:"let",        ger:"letting",      irr:true },
+      lie:        { pp:"lay",         ppart:"lain",       ger:"lying",        irr:true },
+      lose:       { pp:"lost",        ppart:"lost",       ger:"losing",       irr:true },
+      make:       { pp:"made",        ppart:"made",       ger:"making",       irr:true },
+      mean:       { pp:"meant",       ppart:"meant",      ger:"meaning",      irr:true },
+      meet:       { pp:"met",         ppart:"met",        ger:"meeting",      irr:true },
+      pay:        { pp:"paid",        ppart:"paid",       ger:"paying",       irr:true },
+      put:        { pp:"put",         ppart:"put",        ger:"putting",      irr:true },
+      read:       { pp:"read",        ppart:"read",       ger:"reading",      irr:true },
+      ride:       { pp:"rode",        ppart:"ridden",     ger:"riding",       irr:true },
+      ring:       { pp:"rang",        ppart:"rung",       ger:"ringing",      irr:true },
+      rise:       { pp:"rose",        ppart:"risen",      ger:"rising",       irr:true },
+      run:        { pp:"ran",         ppart:"run",        ger:"running",      irr:true },
+      say:        { pp:"said",        ppart:"said",       ger:"saying",       irr:true },
+      see:        { pp:"saw",         ppart:"seen",       ger:"seeing",       irr:true },
+      sell:       { pp:"sold",        ppart:"sold",       ger:"selling",      irr:true },
+      send:       { pp:"sent",        ppart:"sent",       ger:"sending",      irr:true },
+      shine:      { pp:"shone",       ppart:"shone",      ger:"shining",      irr:true },
+      show:       { pp:"showed",      ppart:"shown",      ger:"showing",      irr:true },
+      shut:       { pp:"shut",        ppart:"shut",       ger:"shutting",     irr:true },
+      sing:       { pp:"sang",        ppart:"sung",       ger:"singing",      irr:true },
+      sink:       { pp:"sank",        ppart:"sunk",       ger:"sinking",      irr:true },
+      sit:        { pp:"sat",         ppart:"sat",        ger:"sitting",      irr:true },
+      sleep:      { pp:"slept",       ppart:"slept",      ger:"sleeping",     irr:true },
+      speak:      { pp:"spoke",       ppart:"spoken",     ger:"speaking",     irr:true },
+      spend:      { pp:"spent",       ppart:"spent",      ger:"spending",     irr:true },
+      stand:      { pp:"stood",       ppart:"stood",      ger:"standing",     irr:true },
+      steal:      { pp:"stole",       ppart:"stolen",     ger:"stealing",     irr:true },
+      stick:      { pp:"stuck",       ppart:"stuck",      ger:"sticking",     irr:true },
+      strike:     { pp:"struck",      ppart:"struck",     ger:"striking",     irr:true },
+      swim:       { pp:"swam",        ppart:"swum",       ger:"swimming",     irr:true },
+      take:       { pp:"took",        ppart:"taken",      ger:"taking",       irr:true },
+      teach:      { pp:"taught",      ppart:"taught",     ger:"teaching",     irr:true },
+      tell:       { pp:"told",        ppart:"told",       ger:"telling",      irr:true },
+      think:      { pp:"thought",     ppart:"thought",    ger:"thinking",     irr:true },
+      throw:      { pp:"threw",       ppart:"thrown",     ger:"throwing",     irr:true },
+      understand: { pp:"understood",  ppart:"understood", ger:"understanding",irr:true },
+      wake:       { pp:"woke",        ppart:"woken",      ger:"waking",       irr:true },
+      wear:       { pp:"wore",        ppart:"worn",       ger:"wearing",      irr:true },
+      win:        { pp:"won",         ppart:"won",        ger:"winning",      irr:true },
+      write:      { pp:"wrote",       ppart:"written",    ger:"writing",      irr:true }
+    };
+
+    const EXAMPLES = {
+      run:        ["She ran every morning.", "She was running when it started to rain.", "She had run five miles before breakfast."],
+      eat:        ["He ate the whole pizza.", "He was eating when I called.", "He had eaten before we arrived."],
+      go:         ["They went to Paris last summer.", "They were going to the store.", "They had gone home already."],
+      write:      ["I wrote a long letter.", "I was writing a novel all year.", "I had written three chapters by noon."],
+      speak:      ["She spoke very clearly.", "She was speaking on the phone.", "She had spoken to him before the meeting."],
+      see:        ["We saw a great movie.", "We were seeing each other every day.", "We had seen it before."],
+      know:       ["He knew the answer immediately.", "He was knowing it all along.", "He had known her for years."],
+      think:      ["I thought it was easy.", "I was thinking about the problem.", "I had thought of a solution."],
+      make:       ["She made a delicious cake.", "She was making dinner when he arrived.", "She had made a mistake."],
+      take:       ["He took the bus to work.", "He was taking notes during the lecture.", "He had taken the wrong road."],
+      give:       ["She gave him a gift.", "She was giving a speech.", "She had given everything she had."],
+      have:       ["They had a great time.", "They were having dinner together.", "They had had problems before."],
+      do:         ["He did his homework.", "He was doing his best.", "He had done it many times."],
+      get:        ["I got a new job.", "I was getting ready to leave.", "I had gotten lost on the way."],
+      come:       ["She came home late.", "She was coming down the stairs.", "She had come a long way."],
+      find:       ["We found the solution.", "We were finding it difficult.", "We had found it before."],
+      leave:      ["He left without saying goodbye.", "He was leaving when she called.", "He had left already."],
+      tell:       ["She told me the truth.", "She was telling everyone the news.", "She had told him before."],
+      feel:       ["I felt really happy.", "I was feeling nervous.", "I had felt that way before."],
+      buy:        ["He bought a new car.", "He was buying groceries.", "He had bought it on sale."],
+    };
+
+    function regularForms(verb) {
+      let pp, ppart, ger;
+      if (verb.endsWith('e')) {
+        pp = verb + 'd'; ppart = verb + 'd'; ger = verb.slice(0,-1) + 'ing';
+      } else if (/[^aeiou][aeiou][^aeiouwxy]$/.test(verb) && verb.length <= 5) {
+        const last = verb.slice(-1);
+        pp = verb + last + 'ed'; ppart = verb + last + 'ed'; ger = verb + last + 'ing';
+      } else if (verb.endsWith('y') && !/[aeiou]/.test(verb.slice(-2,-1))) {
+        pp = verb.slice(0,-1) + 'ied'; ppart = verb.slice(0,-1) + 'ied'; ger = verb + 'ing';
+      } else {
+        pp = verb + 'ed'; ppart = verb + 'ed'; ger = verb + 'ing';
+      }
+      return { pp, ppart, ger, irr: false };
+    }
+
+    function makeExamples(verb, forms) {
+      if (EXAMPLES[verb]) return EXAMPLES[verb];
+      const { pp, ger, ppart } = forms;
+      const subjects = ["She","He","They","I","We"];
+      const s = subjects[verb.length % subjects.length];
+      const aux = (s === "I" || s === "We" || s === "They") ? "were" : "was";
+      return [
+        `${s} ${pp} it yesterday.`,
+        `${s} ${aux} ${ger} all day.`,
+        `${s} had ${ppart} it before.`
+      ];
+    }
+
+    function highlight(sentence, word) {
+      if (!word || word.includes('/')) return sentence;
+      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      return sentence.replace(new RegExp('('+escaped+')', 'i'), '<b>$1</b>');
+    }
+
+    function go() {
+      const raw = document.getElementById('vi').value.trim().toLowerCase();
+      const res = document.getElementById('res');
+      if (!raw) return;
+
+      const forms = DB[raw] || (/^[a-z]+$/.test(raw) ? regularForms(raw) : null);
+
+      if (!forms) {
+        res.innerHTML = `<div class="error">
+          <strong>Verbo no reconocido.</strong>
+          Escribe el verbo en inglés en su forma base (infinitivo), sin "to".
+          <div class="hint-list">Ejemplos: run · eat · play · write · go · study · stop</div>
+        </div>`;
+        return;
+      }
+
+      const exs = makeExamples(raw, forms);
+      const aux2 = "was";
+
+      res.innerHTML = `
+        <div class="meta">
+          <span class="verb-name">${raw}</span>
+          ${forms.irr ? '<span class="irr-badge">⚡ Irregular</span>' : ''}
+        </div>
+        <div class="cards">
+          <div class="card">
+            <p class="card-label">Simple</p>
+            <p class="card-name">Past Simple</p>
+            <p class="card-form">${forms.pp}</p>
+            <p class="card-example">${highlight(exs[0], forms.pp)}</p>
+          </div>
+          <div class="card">
+            <p class="card-label">Continuo</p>
+            <p class="card-name">Past Continuous</p>
+            <p class="card-form">${aux2} ${forms.ger}</p>
+            <p class="card-example">${highlight(exs[1], forms.ger)}</p>
+          </div>
+          <div class="card">
+            <p class="card-label">Perfecto</p>
+            <p class="card-name">Past Perfect</p>
+            <p class="card-form">had ${forms.ppart}</p>
+            <p class="card-example">${highlight(exs[2], forms.ppart)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('vi').addEventListener('keydown', e => {
+      if (e.key === 'Enter') go();
+    });
+  </script>
+
+</body>
+</html>
